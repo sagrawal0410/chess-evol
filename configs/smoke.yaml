@@ -1,0 +1,24 @@
+# Fast end-to-end check: tiny random model on CPU, real Stockfish critic.
+name: smoke
+num_iterations: 2
+model:
+  backend: tiny
+  dtype: float32
+  max_context_tokens: 2048
+  gradient_checkpointing: false
+  logp_mode: batched
+  max_batch: 16
+environment:
+  max_game_plies: 8
+communication:
+  max_new_tokens: 6
+rollout:
+  parallel_games: 1
+  learner_decisions_per_update: 4
+  segment_mode: complete
+ppo:
+  lr: 1.0e-3
+  microbatch: 8
+evaluation:
+  interval: 2
+  games: 2

@@ -1,0 +1,9 @@
+# One tiny update of v2 on the real model: checks the pipeline, memory and speed.
+base: v2.yaml
+name: v2_smoke
+num_iterations: 1
+rollout:
+  parallel_games: 4
+  learner_decisions_per_update: 8
+evaluation:
+  interval: 0

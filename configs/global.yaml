@@ -1,0 +1,51 @@
+# Condition A: every agent sees the full board. Intended for one 80 GB CUDA GPU.
+# Every other experiment inherits from this file, so conditions stay matched.
+name: global
+seed: 0
+num_iterations: 50
+model:
+  backend: hf
+  id: Qwen/Qwen3-4B-Instruct-2507
+  revision: cdbee75f17c01a7cc42f958dc650907174af0554
+  # float32 on purpose: in bf16 one optimizer step changes a message's log-prob by
+  # ~100x its true amount (BENCHMARK.md), which swamps PPO ratios and the KL guard.
+  dtype: float32
+  # TF32 is 2.6x faster on an H100 and tracks full float32 closely (BENCHMARK.md). It
+  # needs exact mode, because batched and single passes differ by up to ~0.04 nats.
+  allow_tf32: true
+  logp_mode: exact
+  gradient_checkpointing: false  # 44 GB peak; set true on smaller cards
+  max_context_tokens: 2048  # a cap, not padding
+  # Untrained choices are near-deterministic at 1, leaving PPO little to explore.
+  choice_temperature: 4.0
+  lora_rank: 8
+  lora_alpha: 16
+  lora_targets: [q_proj, v_proj]
+environment:
+  observation: global
+  max_game_plies: 128
+  memory_turns: 2
+communication:
+  enabled: true
+  max_new_tokens: 16
+  temperature: 1.0
+critic:
+  nodes: 1000
+  threads: 1
+  hash_mb: 32
+ppo:
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_eps: 0.2
+  epochs: 2
+  lr: 2.0e-5
+  target_kl: 0.03
+  microbatch: 1
+rollout:
+  parallel_games: 8
+  learner_decisions_per_update: 128
+  opponent: random_legal
+  segment_mode: resume
+evaluation:
+  interval: 10
+  games: 20

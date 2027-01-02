@@ -1,0 +1,7 @@
+# Ablation: full Monte Carlo returns minus the frozen baseline (complete games).
+base: global.yaml
+name: global_lambda1
+ppo:
+  gae_lambda: 1.0
+rollout:
+  segment_mode: complete

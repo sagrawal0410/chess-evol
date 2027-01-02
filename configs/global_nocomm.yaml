@@ -1,0 +1,5 @@
+# Control: no explicit channel. Public proposals and votes remain.
+base: global.yaml
+name: global_nocomm
+communication:
+  enabled: false

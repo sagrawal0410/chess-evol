@@ -1,0 +1,6 @@
+# v5_greedy against a weakened engine: each opponent move is Stockfish with 50 nodes with
+# probability 0.7, else uniformly random. Started from v5_greedy's trained adapters.
+base: v5_greedy.yaml
+name: v6_stockfish
+rollout:
+  opponent: weak_stockfish

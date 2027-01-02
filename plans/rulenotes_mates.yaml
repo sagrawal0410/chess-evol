@@ -1,0 +1,13 @@
+# Do plain rule facts get checkmates proposed and chosen? Untrained model, v3 protocol,
+# on the 103 turns where the untrained team had a mate in one. Shares a GPU with training.
+name: rulenotes_mates
+batch: 32
+gpu_share: 0.34
+defaults: {prompt: grounded, public: 48, anonymous: true, proposal_temperature: 2.0, draw_notes: true, seed: 1, sets: [M]}
+conditions:
+  base: {}                                  # the proposals that were really made
+  checks: {move_notes: checks}              # checkmate, stalemate, check
+  facts: {move_notes: facts}                # also captures
+  base_fresh: {fresh: true}                 # messages and proposals redone as well
+  checks_fresh: {fresh: true, move_notes: checks}
+  facts_fresh: {fresh: true, move_notes: facts}

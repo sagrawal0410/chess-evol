@@ -1,0 +1,5 @@
+# Ablation: the king sees only adjacent squares.
+base: heterogeneous.yaml
+name: heterogeneous_kinglocal
+environment:
+  king_sight: adjacent

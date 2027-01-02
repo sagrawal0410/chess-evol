@@ -1,0 +1,8 @@
+# Learning-rate pilot. Same seed and budget as its partner; only ppo.lr differs.
+base: global.yaml
+name: pilot_lr1e4
+num_iterations: 10
+ppo:
+  lr: 1.0e-4
+evaluation:
+  interval: 10  # once, at the end

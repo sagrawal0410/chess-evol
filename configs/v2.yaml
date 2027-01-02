@@ -1,0 +1,32 @@
+# Second training recipe: lower temperatures, longer games, mixed starting positions,
+# and one clipped ratio per phase. Public discussion comes from Pilot 1: it beat private
+# thinking at any matched token count, and adding private thinking to it did not help.
+base: global.yaml
+name: v2
+num_iterations: 10
+model:
+  max_context_tokens: 4096
+  proposal_temperature: 2.0
+  vote_temperature: 1.0
+  prompt_style: grounded
+  mixed_adapter_inference: true  # all pieces write in one batch; each text is rescored exactly
+  max_batch: 32
+deliberation:
+  public_tokens: 48
+consensus:
+  rule: ranked_borda  # as good as plurality in Pilot 1, with a third of the ties
+  top_k: 3
+environment:
+  max_game_plies: 256
+ppo:
+  ratio_mode: phasewise
+  language_objective: token
+  gae_lambda: 0.99
+  lr: 2.0e-5
+rollout:
+  parallel_games: 4  # 32 decisions per game and update instead of 16
+curriculum:
+  enabled: true
+  path: runs/curriculum.jsonl
+evaluation:
+  interval: 0  # separately, with scripts.evaluate --fast: ~90 minutes otherwise

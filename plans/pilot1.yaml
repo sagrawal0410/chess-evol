@@ -1,0 +1,27 @@
+# Pilot 1: does the prompt, private thinking or public discussion improve the vote?
+# Messages and proposals are frozen, except in the fresh_* conditions.
+name: pilot1
+checkpoint: runs/pilot_lr2e5_s0
+conditions:
+  # Repeat with fresh random text (the 48-token repeats are in repeats.yaml).
+  C_public96_s1: {prompt: grounded, public: 96, seed: 1}
+  A_original: {}
+  A_objective: {prompt: objective}
+  A_grounded: {prompt: grounded}
+  B_private64: {prompt: grounded, private: 64}
+  C_public48: {prompt: grounded, public: 48}
+  D_both: {prompt: grounded, private: 64, public: 48}
+  B_private128: {prompt: grounded, private: 128}
+  C_public96: {prompt: grounded, public: 96}
+  B_matched112: {prompt: grounded, private: 112}
+  B_private32: {prompt: grounded, private: 32}
+  C_public32: {prompt: grounded, public: 32}
+  C_public64: {prompt: grounded, public: 64}
+  original_private64: {private: 64}
+  original_public48: {public: 48}
+  fresh_original_t4: {fresh: true}
+  fresh_grounded_t4: {fresh: true, prompt: grounded}
+  fresh_grounded_t2: {fresh: true, prompt: grounded, proposal_temperature: 2.0}
+  fresh_grounded_t1: {fresh: true, prompt: grounded, proposal_temperature: 1.0}
+  anonymous: {prompt: grounded, anonymous: true}
+  B_private256: {prompt: grounded, private: 256}

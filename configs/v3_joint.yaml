@@ -1,0 +1,6 @@
+# As v3, with the original single ratio over all phases: the optimization baseline.
+base: v3.yaml
+name: v3_joint
+ppo:
+  ratio_mode: joint
+  language_objective: sequence

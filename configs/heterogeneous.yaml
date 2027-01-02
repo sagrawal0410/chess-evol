@@ -1,0 +1,5 @@
+# Condition B: movement-shaped sight, global king. Differs from A only here.
+base: global.yaml
+name: heterogeneous
+environment:
+  observation: heterogeneous

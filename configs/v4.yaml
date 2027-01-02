@@ -1,0 +1,6 @@
+# The finishing reward plus rule facts, so that mates are proposed and there is something
+# to reinforce. Compare with v4_reward for the effect of the notes.
+base: v4_reward.yaml
+name: v4
+environment:
+  move_notes: checks

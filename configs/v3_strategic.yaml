@@ -1,0 +1,5 @@
+# As v3, but only proposals and votes produce gradients; messages stay as they are.
+base: v3.yaml
+name: v3_strategic
+ppo:
+  train_phases: [proposal, vote]

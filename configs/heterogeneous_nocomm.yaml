@@ -1,0 +1,5 @@
+# Control: no explicit channel. Public proposals and votes remain.
+base: heterogeneous.yaml
+name: heterogeneous_nocomm
+communication:
+  enabled: false

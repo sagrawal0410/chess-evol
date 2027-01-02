@@ -1,0 +1,7 @@
+# Stage 3: historical snapshots join the opponent pool. Start only from verified runs.
+base: global.yaml
+name: global_selfplay
+self_play:
+  enabled: true
+  snapshot_interval: 5
+  pool_size: 3

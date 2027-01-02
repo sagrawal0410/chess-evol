@@ -1,0 +1,7 @@
+# v4 against an opponent that punishes mistakes: in every game, each opponent move is greedy
+# (mate in one, else the best immediate capture) with probability 0.7, else uniformly random.
+# Started from v4's trained adapters; see --resume.
+base: v4.yaml
+name: v5_greedy
+rollout:
+  opponent: weak_greedy

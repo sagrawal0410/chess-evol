@@ -1,0 +1,17 @@
+# Real 4B backbone, tiny budget: correctness and timing on a laptop, not training.
+base: global.yaml
+name: qwen_local
+num_iterations: 1
+model:
+  gradient_checkpointing: true
+  allow_tf32: false  # CUDA only
+  logp_mode: batched
+environment:
+  max_game_plies: 8
+rollout:
+  parallel_games: 1
+  learner_decisions_per_update: 2
+ppo:
+  epochs: 1
+evaluation:
+  interval: 0

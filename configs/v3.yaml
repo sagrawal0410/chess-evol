@@ -1,0 +1,13 @@
+# Third recipe, from what v2's first updates and Pilots 1-2 showed:
+#  - proposals are anonymous: the only discussion setup whose gain survived fresh random text
+#  - agents are told which moves draw or repeat; winning games were being drawn unknowingly
+#  - higher learning rate: at 2e-5 the KL per update stayed ~10x below its limit, while a
+#    joint-ratio run at 1e-4 overshot. Each phase still stops at its own KL limit.
+base: v2.yaml
+name: v3
+environment:
+  draw_notes: true
+consensus:
+  anonymous: true
+ppo:
+  lr: 5.0e-5

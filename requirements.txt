@@ -1,0 +1,15 @@
+# Exact versions of the first verified install (macOS arm64, Python 3.11.4, Stockfish 19).
+torch==2.16.0
+transformers==5.27.1
+peft==0.22.0
+accelerate==1.16.0
+tokenizers==0.23.3
+safetensors==0.8.0
+chess==2.1.0
+numpy==2.4.6
+PyYAML==6.0.5
+pytest==9.2.0
+
+# Dashboard videos only
+pillow==13.0.0
+imageio-ffmpeg==0.8.2

@@ -1,0 +1,10 @@
+# Same conditions where there is usually no mate: do the notes distract (checks for the
+# sake of checking, greedy captures)?
+name: rulenotes_side
+batch: 32
+gpu_share: 0.34
+defaults: {prompt: grounded, public: 48, anonymous: true, proposal_temperature: 2.0, draw_notes: true, seed: 1, sets: [E2, E4]}
+conditions:
+  base: {}
+  checks: {move_notes: checks}
+  facts: {move_notes: facts}

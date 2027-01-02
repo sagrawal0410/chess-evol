@@ -1,0 +1,11 @@
+# v3 with a reward for finishing, and nothing else changed. Under v3 a won position is
+# already worth 1, so mating earned 0 and waiting cost 0.01 a move.
+base: v3.yaml
+name: v4_reward
+critic:
+  value: near_mate  # won but no mate in sight <= 0.5; mate in 3, 2, 1 = 0.75, 0.85, 1
+ppo:
+  # Large on purpose. On logged moves, 5 with the old critic value rewarded missed mates; with
+  # near_mate they stay penalised. 10 added little: advantages are normalised per update.
+  beta_terminal_reward: 5.0
+  cap_as_draw: true

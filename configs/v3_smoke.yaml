@@ -1,0 +1,6 @@
+base: v3.yaml
+name: v3_smoke
+num_iterations: 1
+rollout:
+  parallel_games: 4
+  learner_decisions_per_update: 8

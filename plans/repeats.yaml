@@ -1,0 +1,11 @@
+# Do the Pilot 1-2 gains survive fresh random text, option orders and ballots?
+name: repeats
+checkpoint: runs/pilot_lr2e5_s0
+defaults: {prompt: grounded}
+conditions:
+  quiet_s1: {seed: 1}
+  anon_s1: {public: 48, anonymous: true, seed: 1}
+  named_s1: {public: 48, seed: 1}
+  quiet_s2: {seed: 2}
+  anon_s2: {public: 48, anonymous: true, seed: 2}
+  named_s2: {public: 48, seed: 2}

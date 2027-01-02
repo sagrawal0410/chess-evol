@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Chess pieces training</title>
+<style>
+:root{color-scheme:light;--page:#f9f9f9;--card:#fff;--ink:#191919;--dim:#666;--grid:#e7e7e7;--axis:#c2c2c2;--ring:rgba(11,11,11,.10);
+--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s8:#ec4647;--good:#0aac23;--warn:#fbb315;--bad:#dc3c3d;
+--seq0:#eef5fe;--seq1:#0e3d7e;--sqL:#e9edf2;--sqD:#b9c4d2;--hover:rgba(11,11,11,.05)}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0b0b0b;--card:#191919;--ink:#efefef;--dim:#9c9c9c;--grid:#303030;--axis:#474747;--ring:rgba(255,255,255,.10);
+--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263;--seq0:#1d2530;--seq1:#9dc8f7;--sqL:#566173;--sqD:#38414f;--hover:rgba(255,255,255,.06)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--page);border-bottom:1px solid var(--grid);padding:10px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+select,button,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--axis);border-radius:8px;padding:6px 10px}
+button{cursor:pointer}button:hover{background:var(--hover)}button:disabled{opacity:.45;cursor:default}
+button.on{border-color:var(--s1);box-shadow:inset 0 0 0 1px var(--s1)}
+:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+#page{font-weight:650;font-size:16px}
+#link{margin-left:auto;color:var(--dim)}
+main{padding:18px 20px 60px;max-width:1500px;margin:auto}
+h2{font-size:17px;margin:28px 0 4px}h2:first-child{margin-top:0}h3{font-size:14px;margin:0}
+p{margin:2px 0 10px;color:var(--dim);max-width:85ch}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.card{background:var(--card);border-radius:12px;box-shadow:0 0 0 1px var(--ring);padding:14px;min-width:0}
+.card>p{margin-bottom:6px;font-size:12.5px}
+.head{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.mini{font-size:12px;padding:2px 8px;border-color:var(--grid);color:var(--dim)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--dim);margin:4px 0}
+.key{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+svg{display:block;width:100%;overflow:visible}svg text{fill:var(--dim);font-size:11px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.runs{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
+.bar{height:8px;border-radius:4px;background:color-mix(in srgb,var(--s1) 20%,var(--card));overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--s1)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px 14px;margin-top:8px}
+.stats b{display:block;font-size:19px;font-weight:650}.stats span{font-size:12px;color:var(--dim)}
+.badge{font-size:12px;border-radius:20px;padding:2px 10px;box-shadow:0 0 0 1px var(--axis);white-space:nowrap}
+.scroll{overflow:auto;max-height:340px}
+table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--grid);white-space:nowrap}th{color:var(--dim);font-weight:500;position:sticky;top:0;background:var(--card)}
+td.wrap{white-space:normal;min-width:180px}
+pre{margin:0;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;color:var(--dim)}
+#tip{position:fixed;pointer-events:none;z-index:20;background:var(--card);box-shadow:0 0 0 1px var(--ring),0 6px 20px rgba(0,0,0,.25);border-radius:8px;padding:8px 10px;font-size:12px;max-width:340px;display:none}
+#tip b{font-weight:650}
+.two{display:grid;gap:14px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.msg{display:grid;grid-template-columns:46px 1fr;gap:8px;padding:6px 8px;border-radius:8px;cursor:pointer;font-size:13px}.msg:hover{background:var(--hover)}.msg.sel{box-shadow:inset 0 0 0 1.5px var(--s2)}
+.msg b{font-weight:650}
+.node{cursor:pointer}.node circle{fill:var(--card);stroke:var(--s1);stroke-width:2}.node text{fill:var(--ink);font-weight:600;font-size:12px;text-anchor:middle;dominant-baseline:central}
+.node.sel circle{stroke:var(--s2);stroke-width:3.5}.faint{opacity:.13}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.opt{display:grid;grid-template-columns:70px 1fr 52px;gap:8px;align-items:center;font-size:12px;padding:1px 0}
+.opt i{display:block;height:10px;border-radius:0 4px 4px 0;background:var(--s1);min-width:1px}.opt.pick{font-weight:700}.opt.pick i{background:var(--s2)}
+.piece{padding:10px;border-radius:10px;box-shadow:0 0 0 1px var(--ring)}
+.cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr))}
+.mono{font:12px/1.35 ui-monospace,Menlo,monospace;white-space:pre}
+video{width:100%;border-radius:10px;background:#000;aspect-ratio:16/9}
+input[type=range]{flex:1;min-width:140px;padding:0;accent-color:var(--s1)}
+.empty{color:var(--dim);padding:22px 0;text-align:center}
+#ov>div{margin-bottom:34px}
+.votes th,.votes td{padding:4px 5px;font-size:11.5px}.votes th{line-height:1.25}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <label><span hidden>Page</span><select id="page" aria-label="Page">
+    <option value="overview">Training overview</option><option value="messages">Messages between pieces</option>
+    <option value="consensus">Consensus, step by step</option><option value="videos">Game videos</option>
+    <option value="experiments">Experiments</option></select></label>
+  <select id="run" aria-label="Run"></select>
+  <span id="ctl" class="row"></span>
+  <span id="link" role="status">Connecting…</span>
+</header>
+<main id="main"></main>
+<div id="tip"></div>
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), NS="http://www.w3.org/2000/svg";
+const PAL=["--s1","--s2","--s3","--s4","--s5","--s6","--s7","--s8"].map(v=>`var(${v})`);
+const SLOTS=["P_a","P_b","P_c","P_d","P_e","P_f","P_g","P_h","N_b","N_g","B_c","B_f","R_a","R_h","Q_d","K_e"];
+const TYPE={P:"Pawn",N:"Knight",B:"Bishop",R:"Rook",Q:"Queen",K:"King"};
+const long=s=>`${TYPE[s[0]]} ${s[2]}`;
+function el(tag,attrs={},...kids){const svg=["svg","g","path","line","circle","rect","text","marker","defs","polyline","title"].includes(tag);
+  const e=svg?document.createElementNS(NS,tag):document.createElement(tag);
+  for(const[k,v]of Object.entries(attrs)){if(v==null||v===false)continue;if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else if(k==="text")e.textContent=v;else e.setAttribute(k,v===true?"":v)}
+  for(const c of kids.flat())if(c!=null)e.append(c);return e}
+async function api(name,q={}){const r=await fetch(`/api/${name}?`+new URLSearchParams(q));if(!r.ok)throw Error((await r.json()).error);return r.json()}
+const fmt=(v,d=3)=>v==null||!isFinite(v)?"–":Math.abs(v)>=1000?Math.round(v).toLocaleString():v===0?"0":Math.abs(v)<.001?v.toExponential(1):(+v.toPrecision(d)).toString();
+const pct=v=>v==null?"–":`${(100*v).toFixed(v<.1&&v>0?1:0)}%`;
+const dur=s=>s==null||!isFinite(s)?"–":s<90?`${Math.round(s)} s`:s<5400?`${Math.round(s/60)} min`:`${(s/3600).toFixed(1)} h`;
+const clock=t=>new Date(t*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+const tip=$("#tip");
+function showTip(e,...lines){tip.replaceChildren(...lines.map(l=>typeof l==="string"?el("div",{text:l}):l));tip.style.display="block";
+  const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.min(innerWidth-w-8,e.clientX+14)+"px";tip.style.top=Math.max(8,Math.min(innerHeight-h-8,e.clientY+14))+"px"}
+const hideTip=()=>tip.style.display="none";
+const tipRow=(color,value,name)=>el("div",{},color?el("span",{class:"key",style:`background:${color}`}):null,el("b",{text:value+" "}),el("span",{text:name,style:"color:var(--dim)"}));
+
+/* ---------- line chart ---------- */
+const tables=new Set();
+function ticks(lo,hi,n=4){const raw=(hi-lo)/n,p=10**Math.floor(Math.log10(raw)),s=[1,2,2.5,5,10].map(m=>m*p).find(s=>s>=raw);const out=[];for(let v=Math.ceil(lo/s-1e-9)*s;v<=hi+s*1e-6;v+=s)out.push(Math.abs(v)<s*1e-6?0:v);return out}
+function chart(id,{title,note,series,x="Update",xf=v=>String(v),yf=fmt,min,max,ref,dots=true}){
+  let card=document.getElementById(id);const fresh=!card;
+  if(fresh)card=el("section",{class:"card",id});
+  if(!fresh&&card.matches(":hover")&&!card._force)return card;card._force=false;
+  series=series.map(s=>({...s,pts:s.pts.filter(p=>p[1]!=null&&isFinite(p[1]))})).filter(s=>s.pts.length||s.keep);
+  const asTable=tables.has(id);
+  const body=[el("div",{class:"head"},el("h3",{text:title}),el("button",{class:"mini",text:asTable?"Chart":"Table",onclick:()=>{asTable?tables.delete(id):tables.add(id);card._force=true;chart(id,arguments[1])}})),note?el("p",{text:note}):null];
+  const all=series.flatMap(s=>s.pts);
+  if(!all.length)body.push(el("div",{class:"empty",text:"Waiting for the first data"}));
+  else{
+    if(series.length>1||series[0].run)body.push(el("div",{class:"legend"},series.map(s=>el("span",{},el("span",{class:"key",style:`background:${s.color}`}),s.name))));
+    const xs=[...new Set(all.map(p=>p[0]))].sort((a,b)=>a-b);
+    if(asTable){body.push(el("div",{class:"scroll"},el("table",{},el("tr",{},el("th",{text:x}),series.map(s=>el("th",{text:s.name}))),xs.slice(-200).reverse().map(v=>el("tr",{},el("td",{text:xf(v)}),series.map(s=>{const p=s.pts.find(p=>p[0]===v);return el("td",{text:p?yf(p[1]):"–"})})))))) }
+    else{
+      const W=440,H=190,L=50,R=12,T=10,B=24;let lo=min??Math.min(...all.map(p=>p[1]),ref?ref[0]:1/0),hi=max??Math.max(...all.map(p=>p[1]),ref?ref[0]:-1/0);
+      if(lo===hi){const d=Math.abs(lo)*.1||1;lo=min??lo-d;hi+=d}else{const d=(hi-lo)*.07;if(min==null)lo-=d;if(max==null)hi+=d}
+      let x0=xs[0],x1=xs.at(-1);if(x0===x1){x0-=.5;x1+=.5}
+      const X=v=>L+(v-x0)/(x1-x0)*(W-L-R),Y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
+      const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":title,tabindex:0});
+      for(const v of ticks(lo,hi))svg.append(el("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:"var(--grid)"}),el("text",{x:L-6,y:Y(v)+4,"text-anchor":"end",text:yf(v)}));
+      const step=Math.max(1,Math.ceil(xs.length/5));
+      const tx=xs.length<=6?xs:[0,.25,.5,.75,1].map(f=>xs[Math.round(f*(xs.length-1))]);
+      [...new Set(tx.map(xf))].forEach(t=>{const v=tx.find(v=>xf(v)===t);svg.append(el("text",{x:Math.min(W-R-8,Math.max(L+4,X(v))),y:H-6,"text-anchor":"middle",text:t}))});
+      if(ref)svg.append(el("line",{x1:L,x2:W-R,y1:Y(ref[0]),y2:Y(ref[0]),stroke:"var(--dim)","stroke-width":1.5,"stroke-dasharray":"6 4"}),el("text",{x:W-R,y:Y(ref[0])-5,"text-anchor":"end",text:`${ref[1]} ${yf(ref[0])}`}));
+      for(const s of series){const d=s.pts.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1)).join("");
+        svg.append(el("path",{d,fill:"none",stroke:s.color,"stroke-width":2,"stroke-linejoin":"round","stroke-linecap":"round","stroke-dasharray":s.dash}));
+        if(dots&&s.pts.length<=12)for(const p of s.pts)svg.append(el("circle",{cx:X(p[0]),cy:Y(p[1]),r:4,fill:s.color,stroke:"var(--card)","stroke-width":2}))}
+      const cross=el("line",{y1:T,y2:H-B,stroke:"var(--axis)",visibility:"hidden"});svg.append(cross);
+      const at=(i,e)=>{const v=xs[i];cross.setAttribute("x1",X(v));cross.setAttribute("x2",X(v));cross.setAttribute("visibility","visible");
+        showTip(e,`${x} ${xf(v)}`,...series.map(s=>{const p=s.pts.find(p=>p[0]===v);return p?tipRow(s.color,yf(p[1]),s.name):null}).filter(Boolean),...(ref?[tipRow("var(--dim)",yf(ref[0]),ref[1])]:[]))};
+      const near=e=>{const b=svg.getBoundingClientRect(),v=x0+((e.clientX-b.left)/b.width*W-L)/(W-L-R)*(x1-x0);let k=0;xs.forEach((q,i)=>{if(Math.abs(q-v)<Math.abs(xs[k]-v))k=i});return k};
+      let cur=xs.length-1;const off=()=>{cross.setAttribute("visibility","hidden");hideTip()};
+      svg.addEventListener("pointermove",e=>at(near(e),e));svg.addEventListener("pointerleave",off);svg.addEventListener("blur",off);
+      svg.addEventListener("keydown",e=>{if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;e.preventDefault();cur=Math.max(0,Math.min(xs.length-1,cur+(e.key==="ArrowLeft"?-1:1)));const b=svg.getBoundingClientRect();at(cur,{clientX:b.left+X(xs[cur])/W*b.width,clientY:b.top+30})});
+      body.push(svg)}
+  }
+  card.replaceChildren(...body.filter(Boolean));return card}
+
+/* ---------- state ---------- */
+const S={runs:[],run:null,index:{},pick:null,follow:true,sel:null,edge:"mentions",scope:"turn",layout:"circle",step:0,play:null,minutes:15,heat:"approx_kl",shown:null,now:0};
+const colorOf=name=>PAL[[...S.runs].map(r=>r.name).sort().indexOf(name)%8];
+const active=r=>!["finished","stopped",undefined].includes(r.status.phase);
+async function rows(run){const c=S.index[run]??={rows:[]};const d=await api("index",{run,since:c.rows.length});c.rows.push(...d.rows);return c.rows}
+const pages={overview:{},messages:{},consensus:{},videos:{}};
+
+/* ---------- overview ---------- */
+pages.overview.controls=()=>[el("select",{"aria-label":"Time range for compute charts",onchange:e=>{S.minutes=+e.target.value;tick(true)}},[[15,"Last 15 minutes"],[60,"Last hour"],[360,"Last 6 hours"],[1440,"Last 24 hours"]].map(([v,t])=>el("option",{value:v,text:t,selected:v===S.minutes})))];
+function runCard(r){const s=r.status,on=active(r),stale=on&&S.now-s.updated>300;
+  const frac=s.of?s.done/s.of:0;let state=s.phase??"unknown";
+  if(s.phase==="updating adapters")state+=`: ${long(s.adapter)}, pass ${s.epoch}`;
+  const total=s.iterations,left=on&&s.of&&frac>.03?(S.now-s.phase_started)/frac*(1-frac):null;
+  const m=S.metrics?.[r.name],last=m?.updates.at(-1);
+  return el("section",{class:"card"},el("div",{class:"head"},el("h3",{},el("span",{class:"key",style:`background:${colorOf(r.name)}`}),r.name),
+    el("span",{class:"badge",text:s.phase==="finished"?"✓ Finished":s.phase==="stopped"?"✕ Stopped":stale?`⚠ No news for ${dur(S.now-s.updated)}`:"● Running"})),
+    el("p",{text:s.error??`${total?`Update ${s.iteration} of ${total}. `:""}Now ${state}${s.phase==="playing games"?` (${s.done} of ${s.of} moves)`:s.phase==="evaluating"?` (${s.done} of ${s.of} games)`:""}.`}),
+    on?el("div",{class:"bar",role:"progressbar","aria-valuenow":Math.round(frac*100)},el("i",{style:`width:${100*frac}%`})):null,
+    el("div",{class:"stats"},[["This stage left",dur(left)],["Team moves played",r.decisions.toLocaleString()],["Time per update",last?dur(last.rollout.seconds+last.ppo_seconds):"–"],["Learning rate",r.settings["Learning rate"]!=null?String(r.settings["Learning rate"]):"none"],["Sight",r.settings.Sight??"–"]].map(([k,v])=>el("div",{},el("b",{text:v}),el("span",{text:k})))))}
+pages.overview.draw=async()=>{
+  const names=S.runs.map(r=>r.name);S.shown??=new Set(names);
+  const shown=S.runs.filter(r=>r.name===S.run||S.shown.has(r.name));
+  const [sys,...ms]=await Promise.all([api("system",{minutes:S.minutes}),...S.runs.map(r=>api("metrics",{run:r.name}))]);
+  S.metrics=Object.fromEntries(S.runs.map((r,i)=>[r.name,ms[i]]));
+  let main=$("#ov");if(!main){main=el("div",{id:"ov"},["runs","compute","learn","phase","ends","quality","behave","heat","evals","log"].map(i=>el("div",{id:"ov-"+i})));$("#main").replaceChildren(main)}
+  const put=(id,title,note,cards,cls="grid")=>{const box=$("#ov-"+id);if(!box.firstChild)box.append(el("h2",{text:title}),el("p",{text:note}),el("div",{class:cls}));const g=box.lastChild;cards.forEach((c,i)=>{if(g.children[i]!==c){if(g.children[i]&&!c.id)g.children[i].replaceWith(c);else if(!g.contains(c))g.append(c)}});while(g.children.length>cards.length)g.lastChild.remove()};
+  put("runs","Runs","Live state of every run on this machine.",S.runs.map(runCard),"runs");
+  const gs=sys.samples,gpu=k=>(sys.names.length?sys.names:[]).map((n,g)=>({name:`GPU ${g}`,color:PAL[g],pts:gs.map(s=>[s.t,s.gpu[g]?.[k]])}));
+  const t={x:"Time",xf:clock,dots:false},lastS=gs.at(-1),lim=lastS?.gpu[0];
+  put("compute","Compute",sys.names.length?`${sys.names.length} × ${sys.names[0]}. Sampled every 3 seconds.`:"No GPU found on this machine.",[
+    chart("c-util",{...t,title:"GPU use",series:gpu(0),min:0,max:100,yf:v=>`${Math.round(v)}%`}),
+    chart("c-mem",{...t,title:"GPU memory",series:gpu(1).map(s=>({...s,pts:s.pts.map(p=>[p[0],p[1]/1024])})),min:0,ref:lim?[lim[2]/1024,"Limit"]:null,yf:v=>`${Math.round(v)} GB`}),
+    chart("c-pow",{...t,title:"GPU power",series:gpu(3),min:0,ref:lim&&lim[4]?[lim[4],"Limit"]:null,yf:v=>`${Math.round(v)} W`}),
+    chart("c-temp",{...t,title:"GPU temperature",series:gpu(5),yf:v=>`${Math.round(v)}°C`}),
+    chart("c-cpu",{...t,title:"CPU cores in use",series:[{name:"Cores",color:PAL[0],pts:gs.map(s=>[s.t,s.cores])}],min:0}),
+    chart("c-ram",{...t,title:"Memory in use, including file cache",series:[{name:"RAM",color:PAL[0],pts:gs.map(s=>[s.t,s.ram])}],min:0,yf:v=>`${Math.round(v)} GB`}),
+    chart("c-disk",{...t,title:"Disk used",series:[{name:"Disk",color:PAL[0],pts:gs.map(s=>[s.t,s.disk])}],min:0,ref:lastS?[lastS.disk_total,"Limit"]:null,yf:v=>`${Math.round(v)} GB`})]);
+  const train=shown.filter(r=>r.status.kind==="training");
+  const line=f=>train.map(r=>({run:true,name:r.name,color:colorOf(r.name),pts:S.metrics[r.name].updates.map(u=>[u.iteration,f(u)])}));
+  const mean=k=>u=>{const v=Object.values(u.ppo).map(p=>p[k]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b)/v.length:null};
+  const maxOf=k=>u=>Math.max(...Object.values(u.ppo).map(p=>p[k]??0));
+  const set=train[0]?.settings??{};
+  put("learn","Learning","One point per update, averaged over the 16 adapters unless stated. PPO loss is not an error score: it does not have to fall for training to work. Watch policy change (KL), and then move quality below.",[
+    chart("l-loss",{title:"PPO loss",note:"Measured in each adapter's last pass. Below zero means the update favours moves that did better than average.",series:line(mean("loss"))}),
+    chart("l-kl",{title:"Policy change (KL)",note:"How far the last pass had moved from the policy that played. An adapter stops early above the limit.",series:line(mean("approx_kl")),min:0,ref:set["KL limit"]?[set["KL limit"],"Limit"]:null}),
+    chart("l-klmax",{title:"Policy change, most-changed adapter",series:line(maxOf("approx_kl")),min:0,ref:set["KL limit"]?[set["KL limit"],"Limit"]:null}),
+    chart("l-clip",{title:"Share of clipped samples",note:"High values mean steps are too large.",series:line(mean("clip_fraction")),min:0,yf:pct}),
+    chart("l-grad",{title:"Gradient size before clipping",series:line(mean("grad_norm")),min:0}),
+    chart("l-steps",{title:"Optimizer steps per adapter",note:"Two when no adapter stops early.",series:line(mean("optimizer_steps")),min:0}),
+    chart("l-gap",{title:"Score mismatch before updating",note:"Should be zero. Above the limit, training stops itself.",series:line(maxOf("initial_max_abs_log_ratio")),min:0}),
+    chart("l-adv",{title:"Spread of advantages",note:"How much outcomes differed from what Stockfish expected. Near zero means little to learn from.",series:line(u=>u.rollout.advantage_std),min:0}),
+    chart("l-time",{title:"Minutes per update",series:train.flatMap(r=>[{name:`${r.name}: playing`,color:colorOf(r.name),pts:S.metrics[r.name].updates.map(u=>[u.iteration,u.rollout.seconds/60])},{name:`${r.name}: updating`,color:colorOf(r.name),dash:"5 5",pts:S.metrics[r.name].updates.map(u=>[u.iteration,u.ppo_seconds/60])}]),min:0,yf:v=>`${fmt(v)} min`})]);
+  const PH={communication:"Messages",proposal:"Proposals",deliberation:"Public assessments",evaluation:"Private notes",vote:"Votes"},mu=S.metrics[S.run].updates;
+  const byPhase=k=>Object.entries(PH).map(([p,n],i)=>({name:n,color:PAL[i],pts:mu.map(u=>[u.iteration,mean(`${k}_${p}`)(u)])}));
+  put("phase",`Learning by phase: ${S.run}`,"Each phase of a turn separately, averaged over adapters. Runs that use one joint ratio only report policy change.",[
+    chart("p-kl",{title:"Policy change (KL) by phase",series:byPhase("kl"),min:0}),
+    chart("p-clip",{title:"Clipped samples by phase",series:byPhase("clip"),min:0,yf:pct}),
+    chart("p-grad",{title:"Gradient size by phase",series:byPhase("grad_norm"),min:0}),
+    chart("p-ent",{title:"Randomness by phase",note:"Free text is summed over the whole text, so only compare a phase with itself.",series:Object.entries(PH).map(([p,n],i)=>({name:n,color:PAL[i],pts:mu.map(u=>[u.iteration,u.phases[`entropy_${p}`]])})),min:0})]);
+  const KIND={standard:"Normal start",middlegame:"Middlegame",winning_endgame:"Winning endgame",defensive_endgame:"Losing endgame",near_checkmate:"Near checkmate"};
+  const kinds=Object.keys(KIND).filter(k=>mu.some(u=>u.by_start?.[k]));
+  put("ends",`Reaching real endings: ${S.run}`,"Winning and losing only teach something when a game truly ends, not when it hits the move limit.",[
+    chart("e-reach",{title:"Turns followed by a real ending",note:"Share of the update's turns whose game ended within the same update.",series:line(u=>u.rollout.terminal_reach),min:0,yf:pct}),
+    chart("e-weight",{title:"Weight of the real result",note:"Average factor with which the final result enters a turn's credit. 1 would mean the full result.",series:line(u=>u.rollout.terminal_weight),min:0}),
+    chart("e-done",{title:"Games that truly ended, by starting point",series:kinds.map((k,i)=>({name:KIND[k],color:PAL[i],pts:mu.map(u=>[u.iteration,u.by_start?.[k]?u.by_start[k].games-u.by_start[k].capped:null])})),min:0}),
+    chart("e-win",{title:"Wins, by starting point",series:kinds.map((k,i)=>({name:KIND[k],color:PAL[i],pts:mu.map(u=>[u.iteration,u.by_start?.[k]?.wins])})),min:0})]);
+  const q=f=>shown.map(r=>({run:true,name:r.name,color:colorOf(r.name),pts:S.metrics[r.name].quality.map(u=>[u.iteration,f(u)])}));
+  const ql=S.metrics[S.run]?.quality??[];
+  put("quality","Chess quality","Scored by Stockfish on a −1 (losing) to +1 (winning) scale, outside training. These are the closest thing to accuracy here. Each point covers one update's games; untrained baselines appear at 0.",[
+    chart("q-pick",{title:"Accuracy: best proposal was chosen",note:"How often the vote picked the strongest move on the table.",series:q(u=>u.best_pick),min:0,yf:pct}),
+    chart("q-pickr",{title:"Accuracy compared with a random vote",note:"Above zero means voting beats drawing a proposal at random.",series:q(u=>u.best_pick-u.random_pick),ref:[0,"Random"],yf:v=>`${v>0?"+":""}${(100*v).toFixed(0)} pts`}),
+    chart("q-loss",{title:"Value lost per move",note:"Best legal move minus the move played. Lower is better.",series:q(u=>u.loss),min:0}),
+    chart("q-lossr",{title:"Value lost, compared with random play",note:"Below zero means better than a random legal move in the same positions.",series:q(u=>u.loss-u.random_loss),ref:[0,"Random"]}),
+    chart("q-wins",{title:"Win rate of games that finished",note:"Capped games are not counted.",series:line(u=>{const g=u.games,n=g.wins+g.draws+g.losses;return n?g.wins/n:null}),min:0,max:1,yf:pct}),
+    chart("q-end",{title:"Games ended per update",series:line(u=>u.games.finished),min:0})]);
+  put("behave","Behaviour","How the pieces choose. Randomness is measured in nats: zero means a choice is certain.",[
+    chart("b-self",{title:"Votes for their own move",note:"Among pieces that proposed one.",series:line(u=>u.behaviour?.self_vote_when_possible),min:0,max:1,yf:pct}),
+    chart("b-top",{title:"Winning move's share of votes",series:line(u=>u.behaviour?.vote_top_share),min:0,yf:pct}),
+    chart("b-tie",{title:"Turns decided by a random tie-break",series:line(u=>u.behaviour?.tie_fraction),min:0,max:1,yf:pct}),
+    chart("b-first",{title:"First listed option proposed, above chance",note:"Untrained models favour whatever is listed first. Zero means no such habit.",series:line(u=>{const f=u.behaviour?.first_option?.proposal;return f?f.chosen-f.uniform:null}),ref:[0,"Chance"],yf:v=>`${(100*v).toFixed(0)} pts`}),
+    chart("b-em",{title:"Randomness of messages",note:"Summed over a whole message.",series:line(u=>u.phases.entropy_communication),min:0}),
+    chart("b-ep",{title:"Randomness of proposals",series:line(u=>u.phases.entropy_proposal),min:0}),
+    chart("b-ev",{title:"Randomness of votes",series:line(u=>u.phases.entropy_vote),min:0}),
+    chart("b-len",{title:"Tokens per message",series:line(u=>u.phases.message_tokens_mean),min:0})]);
+  drawHeat();drawEvals();
+  const log=await api("log",{run:S.run}),box=$("#ov-log");box.replaceChildren(el("h2",{text:`Console: ${S.run}`}),el("div",{class:"card"},el("pre",{text:log.lines.join("\n")||"Nothing printed yet. One line appears after each update."})))};
+function drawHeat(){const box=$("#ov-heat"),m=S.metrics[S.run];if(box.matches(":hover")&&box.firstChild&&!box._force)return;box._force=false;
+  const opts=[["approx_kl","Policy change (KL)"],["clip_fraction","Clipped samples"],["grad_norm","Gradient size"],["loss","PPO loss"]],steps=m.ppo;
+  const its=[...new Set(steps.map(p=>p.iteration))].sort((a,b)=>a-b).slice(-24),cell={};for(const p of steps)if(p[S.heat]!=null)cell[p.adapter+p.iteration]=p;
+  const vals=Object.values(cell).map(p=>p[S.heat]),lo=Math.min(0,...vals),hi=Math.max(...vals,1e-12);
+  box.replaceChildren(el("h2",{text:`Each piece's adapter: ${S.run}`}),el("p",{text:"Fills in live as adapters finish. Rows are pieces, columns are updates. Darker (lighter in dark mode) means larger."}),
+   el("div",{class:"card"},el("div",{class:"row"},opts.map(([k,t])=>el("button",{class:S.heat===k?"on":"",text:t,"aria-pressed":S.heat===k,onclick:()=>{S.heat=k;box._force=true;drawHeat()}}))),
+   its.length?el("div",{class:"scroll",style:"margin-top:10px;max-height:none"},el("table",{},el("tr",{},el("th",{text:"Piece"}),its.map(i=>el("th",{text:`Update ${i}`}))),SLOTS.map(s=>el("tr",{},el("td",{text:`${long(s)} (${s})`}),its.map(i=>{const p=cell[s+i];if(!p)return el("td",{text:"–"});const f=(p[S.heat]-lo)/(hi-lo||1);
+     return el("td",{style:`background:color-mix(in oklab,var(--seq1) ${Math.round(f*100)}%,var(--seq0));color:${f>.5?"var(--card)":"var(--ink)"}`,text:fmt(p[S.heat]),onpointermove:e=>showTip(e,`${long(s)}, update ${i}`,...opts.map(([k,t])=>tipRow(null,fmt(p[k]),t)),p.stopped_early?"Stopped early at the KL limit":`Optimizer steps: ${p.optimizer_step}`),onpointerleave:hideTip})}))))):el("div",{class:"empty",text:"Waiting for the first adapter update"})))}
+function drawEvals(){const list=[];for(const r of S.runs){for(const u of S.metrics[r.name].updates)if(u.evaluation)list.push([`${r.name}, after update ${u.iteration}`,u.evaluation.outcomes]);if(r.report.outcomes)list.push([`${r.name} (untrained)`,r.report.outcomes])}
+  $("#ov-evals").replaceChildren(el("h2",{text:"Evaluation matches"}),el("p",{text:"20 games against random legal moves from shared openings. Too few to separate small differences."}),el("div",{class:"card scroll"},list.length?el("table",{},el("tr",{},["Policy","Wins","Draws","Losses","Hit move limit","Score of finished games","95% interval"].map(t=>el("th",{text:t}))),list.map(([n,o])=>el("tr",{},[n,o.wins,o.draws,o.losses,o.capped,pct(o.score_finished_games),o.score_ci95_bootstrap?o.score_ci95_bootstrap.map(pct).join(" to "):"–"].map(t=>el("td",{text:t}))))):el("div",{class:"empty",text:"None finished yet. The pilots evaluate after their last update."})))}
+
+/* ---------- turn picker shared by messages and consensus ---------- */
+function turnBar(all){const games=[...new Set(all.map(r=>r.game))],cur=all[S.pick],mine=all.filter(r=>r.game===cur.game),k=mine.indexOf(cur);
+  const go=i=>{S.follow=false;S.pick=i;tick(true)};
+  return el("div",{class:"row card",style:"margin-bottom:14px"},el("select",{"aria-label":"Game",onchange:e=>go(all.find(r=>r.game===e.target.value).i)},games.slice().reverse().map(g=>el("option",{value:g,text:`Game ${g}`,selected:g===cur.game}))),
+    el("button",{text:"←","aria-label":"Previous turn",disabled:!k,onclick:()=>go(mine[k-1].i)}),
+    el("input",{type:"range",min:0,max:mine.length-1,value:k,"aria-label":"Turn",oninput:e=>go(mine[+e.target.value].i)}),
+    el("button",{text:"→","aria-label":"Next turn",disabled:k===mine.length-1,onclick:()=>go(mine[k+1].i)}),
+    el("b",{text:`Turn ${cur.turn}`}),el("span",{style:"color:var(--dim)",text:`team plays ${cur.side}${cur.iteration?`, update ${cur.iteration}`:""}`}),
+    el("button",{class:S.follow?"on":"","aria-pressed":S.follow,text:"Follow live",onclick:()=>{S.follow=!S.follow;tick(true)}}))}
+async function current(){const all=await rows(S.run);if(!all.length)return null;if(S.follow||S.pick==null||S.pick>=all.length){const g=S.follow&&S.pick!=null&&all[S.pick]?all[S.pick].game:null;const same=g&&all.findLast(r=>r.game===g);S.pick=same&&!same.ended?same.i:all.at(-1).i}
+  const d=await api("decision",{run:S.run,i:S.pick});return{all,d,row:all[S.pick]}}
+
+/* ---------- board ---------- */
+const GL={p:"♟",n:"♞",b:"♝",r:"♜",q:"♛",k:"♚"};
+const xy=sq=>[(sq.charCodeAt(0)-97+.5)*50,(8-sq[1]+.5)*50];
+function board(d,arrows=[],marks=[]){const white=d.side==="white",svg=el("svg",{viewBox:"-18 -4 422 424",role:"img","aria-label":"Board, team moving up",style:"max-width:520px"});
+  let rk=d.trainer_only.fen_before.split(" ")[0].split("/");if(!white)rk=rk.slice().reverse();
+  const names=Object.fromEntries(d.agents.map(a=>[a.square,a.agent_id]));
+  for(let r=0;r<8;r++)for(let f=0;f<8;f++){const sq="abcdefgh"[f]+(8-r);svg.append(el("rect",{x:f*50,y:r*50,width:50,height:50,fill:marks.includes(sq)?"color-mix(in srgb,var(--s1) 55%,var(--sqL))":(r+f)%2?"var(--sqD)":"var(--sqL)"}))}
+  for(let i=0;i<8;i++)svg.append(el("text",{x:-12,y:i*50+29,text:8-i}),el("text",{x:i*50+22,y:415,text:"abcdefgh"[i]}));
+  arrows.forEach(([a,b,w,c])=>{const[x0,y0]=xy(a),[x1,y1]=xy(b),n=Math.hypot(x1-x0,y1-y0)||1,u=(x1-x0)/n,v=(y1-y0)/n,h=7+w,ex=x1-u*h,ey=y1-v*h;
+    svg.append(el("path",{d:`M${x0} ${y0}L${ex} ${ey}`,stroke:c,"stroke-width":w,opacity:.85}),el("path",{d:`M${x1} ${y1}L${ex-v*h*.6} ${ey+u*h*.6}L${ex+v*h*.6} ${ey-u*h*.6}Z`,fill:c,opacity:.9}))});
+  rk.forEach((row,r)=>{let f=0;for(const ch of row){if(+ch){f+=+ch;continue}const own=(ch===ch.toUpperCase())===white,sq="abcdefgh"[f]+(8-r);
+    svg.append(el("text",{x:f*50+25,y:r*50+25,"text-anchor":"middle","dominant-baseline":"central",style:`font-size:34px;fill:${own?"#fff":"#191919"};stroke:${own?"#1757ac":"#d9d9d9"};stroke-width:1.4px;paint-order:stroke`,text:GL[ch.toLowerCase()]+"\uFE0E"}));
+    if(own&&names[sq])svg.append(el("text",{x:f*50+3,y:r*50+47,style:"font-size:9px;font-weight:700;fill:var(--ink);stroke:var(--card);stroke-width:2.5px;paint-order:stroke",text:names[sq]}));f++}});
+  return svg}
+
+/* ---------- messages ---------- */
+const EDGES={mentions:["Who mentions whom","An arrow means the message names that piece, or the square it stands on. This is what the text refers to, not proof that it changed anyone's mind."],
+ delivered:["Who receives messages","Every message goes to every living teammate, so without a selection all lines are drawn. Click a piece to see its own."],
+ votes:["Who votes for whom","An arrow runs from the voter to the piece whose move it backed. A ring around a piece means it backed itself."],
+ influence:["Measured influence","How much a teammate's proposal odds shift when this sender's message is blanked. This is the causal test."]};
+function edgesFor(all,cur,inf){if(S.edge==="influence")return(inf.by_pair??[]).map(([a,b,v])=>[a,b,v]);
+  const set=S.scope==="turn"?[cur]:S.scope==="game"?all.filter(r=>r.game===cur.game&&r.i<=cur.i):all;const c={};
+  for(const r of set){const list=S.edge==="votes"?r.votes:S.edge==="mentions"?r.mentions:r.alive.flatMap(a=>r.alive.filter(b=>b!==a).map(b=>[a,b]));for(const[a,b]of list){const k=a+"|"+b;c[k]=(c[k]??0)+1}}
+  return Object.entries(c).map(([k,v])=>[...k.split("|"),v])}
+let posCache={};
+function graph(all,cur,d,inf){const edges=edgesFor(all,cur,inf),W=640,H=600,svg=el("svg",{viewBox:`0 0 ${W} ${H}`,"aria-label":"Communication graph"});
+  const sqs=Object.fromEntries(d.agents.map(a=>[a.agent_id,a.square])),live=new Set(cur.alive),pos={};
+  SLOTS.forEach((s,i)=>{if(S.layout==="board"){if(!sqs[s])return;const[x,y]=xy(sqs[s]);pos[s]=[x*1.4+40,y*1.4+20]}else{const a=(i/16)*2*Math.PI-Math.PI/2;pos[s]=posCache[s]??[W/2+235*Math.cos(a),H/2+235*Math.sin(a)]}});
+  if(S.layout==="board")for(let i=0;i<=8;i++)svg.append(el("line",{x1:40,x2:600,y1:20+i*70,y2:20+i*70,stroke:"var(--grid)"}),el("line",{y1:20,y2:580,x1:40+i*70,x2:40+i*70,stroke:"var(--grid)"}));
+  svg.append(el("defs",{},[["a","--s1"],["b","--s2"]].map(([id,c])=>el("marker",{id:"m"+id,viewBox:"0 0 8 8",refX:7,refY:4,markerWidth:9,markerHeight:9,markerUnits:"userSpaceOnUse",orient:"auto"},el("path",{d:"M0 0L8 4L0 8Z",fill:`var(${c})`})))));
+  const top=Math.max(...edges.map(e=>e[2]),1e-9),lay=el("g"),nodes=el("g");
+  const paint=()=>{lay.replaceChildren();const hub=S.sel;for(const[a,b,v]of edges){if(!pos[a]||!pos[b])continue;const near=!hub||a===hub||b===hub,w=1.2+3.3*v/Math.max(top,S.edge==="influence"?0:3);const out=hub===b?"b":"a";
+      const text=S.edge==="influence"?`shifts proposal odds by ${pct(v)}`:S.edge==="votes"?`${v} vote${v>1?"s":""}`:S.edge==="mentions"?`${v} mention${v>1?"s":""}`:`${v} message${v>1?"s":""}`;
+      const hover={onpointermove:e=>showTip(e,`${long(a)} → ${long(b)}`,text),onpointerleave:hideTip};let p;
+      if(a===b)p=el("circle",{cx:pos[a][0],cy:pos[a][1],r:27,fill:"none",stroke:"var(--s1)","stroke-width":w,...hover});
+      else{const[x0,y0]=pos[a],[x1,y1]=pos[b],n=Math.hypot(x1-x0,y1-y0)||1,u=(x1-x0)/n,q=(y1-y0)/n,bend=Math.min(40,n*.12),mx=(x0+x1)/2-q*bend,my=(y0+y1)/2+u*bend,k=Math.hypot(x1-mx,y1-my)||1;
+        const path=`M${x0+u*22} ${y0+q*22}Q${mx} ${my} ${x1-(x1-mx)/k*25} ${y1-(y1-my)/k*25}`;p=el("g",hover,el("path",{d:path,fill:"none",stroke:"transparent","stroke-width":14}),el("path",{d:path,fill:"none",stroke:`var(${out==="a"?"--s1":"--s2"})`,"stroke-width":w,"marker-end":`url(#m${out})`,opacity:S.edge==="delivered"&&!hub?.22:.8}))}
+      if(!near)p.classList.add("faint");lay.append(p)}
+    nodes.replaceChildren();for(const s of SLOTS){if(!pos[s])continue;const[x,y]=pos[s],g=el("g",{class:"node"+(S.sel===s?" sel":"")+(live.has(s)?"":" faint"),transform:`translate(${x},${y})`,tabindex:0,role:"button","aria-label":long(s)},el("circle",{r:21}),el("text",{text:s}));
+      let moved=false;g.addEventListener("pointerdown",e=>{if(S.layout==="board")return;moved=false;const b=svg.getBoundingClientRect();const mv=q=>{const p=[(q.clientX-b.left)/b.width*W,(q.clientY-b.top)/b.height*H];if(Math.hypot(p[0]-x,p[1]-y)>5||moved){moved=true;hideTip();pos[s]=posCache[s]=p;paint()}};const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);S.drag=false;setTimeout(()=>S.moved=false)};S.drag=true;addEventListener("pointermove",q=>{if(moved)S.moved=true});addEventListener("pointermove",mv);addEventListener("pointerup",up)});
+      const pick=()=>{if(S.moved)return;S.sel=S.sel===s?null:s;tick(true)};g.addEventListener("click",pick);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}});
+      const said=d.messages.find(m=>m[0]===s);g.addEventListener("pointermove",e=>{if(!S.drag)showTip(e,long(s)+(live.has(s)?` on ${sqs[s]}`:", captured"),said?`“${said[1].trim()}”`:"")});g.addEventListener("pointerleave",hideTip);nodes.append(g)}};
+  paint();svg.append(lay,nodes);return[svg,edges]}
+pages.messages.controls=()=>[];
+pages.messages.draw=async(force)=>{const c=await current();if(!c)return blank();if(S.drag||(!force&&$("#main").querySelector(".node:hover,.msg:hover,select:focus")))return;
+  const run=S.runs.find(r=>r.name===S.run),inf=run.has_influence?await api("influence",{run:S.run}):{};if(!inf.by_pair&&S.edge==="influence")S.edge="mentions";
+  const[svg,edges]=graph(c.all,c.row,c.d,inf);const text=Object.fromEntries(c.d.messages);
+  const btns=(key,opts)=>el("span",{class:"row"},opts.map(([k,t,off])=>el("button",{class:S[key]===k?"on":"","aria-pressed":S[key]===k,text:t,disabled:off,title:off?"Available for evaluation runs that measured it":null,onclick:()=>{S[key]=k;tick(true)}})));
+  const hist=c.all.filter(r=>r.game===c.row.game&&r.i<=c.row.i).slice(-12);let histBox=null;
+  if(S.sel){const ds=await Promise.all(hist.map(r=>api("decision",{run:S.run,i:r.i})));histBox=el("section",{class:"card"},el("div",{class:"head"},el("h3",{text:`${long(S.sel)}: latest messages this game`}),el("button",{class:"mini",text:"Clear selection",onclick:()=>{S.sel=null;tick(true)}})),
+    el("div",{class:"scroll"},el("table",{},el("tr",{},["Turn","On","Said","Names","Then proposed","Voted for"].map(t=>el("th",{text:t}))),ds.reverse().map(d=>{const a=d.agents.find(a=>a.agent_id===S.sel);return a?el("tr",{},el("td",{text:d.turn_index}),el("td",{text:a.square}),el("td",{class:"wrap",text:a.communication?.text.trim()||"(empty)"}),el("td",{text:d.light.mentions.filter(m=>m[0]===S.sel).map(m=>m[1]).join(", ")||"–"}),el("td",{text:a.proposal?.text??"cannot move"}),el("td",{text:a.vote.text})):null}))))}
+  $("#main").replaceChildren(turnBar(c.all),el("div",{class:"two"},
+    el("section",{class:"card"},el("div",{class:"row",style:"margin-bottom:8px"},btns("edge",Object.entries(EDGES).map(([k,v])=>[k,v[0],k==="influence"&&!inf.by_pair]))),
+      el("p",{text:EDGES[S.edge][1]}),
+      el("div",{class:"row"},S.edge==="influence"?null:btns("scope",[["turn","This turn"],["game","Game so far"],["all","Whole run"]]),btns("layout",[["circle","Circle"],["board","On the board"]])),
+      S.sel?el("div",{class:"legend",style:"margin-top:8px"},el("span",{},el("span",{class:"key",style:"background:var(--s1)"}),`From ${long(S.sel)}`),el("span",{},el("span",{class:"key",style:"background:var(--s2)"}),`To ${long(S.sel)}`)):el("p",{style:"margin-top:8px",text:"Click a piece to isolate it. In the circle you can drag pieces."}),
+      svg,edges.length?null:el("div",{class:"empty",text:"No such links in this selection"}),
+      el("div",{class:"scroll",style:"max-height:200px"},el("table",{},el("tr",{},["From","To",S.edge==="influence"?"Shift in proposal odds":"Count"].map(t=>el("th",{text:t}))),S.edge==="delivered"&&!S.sel?null:edges.filter(e=>!S.sel||e[0]===S.sel||e[1]===S.sel).sort((a,b)=>b[2]-a[2]).slice(0,40).map(e=>el("tr",{},el("td",{text:long(e[0])}),el("td",{text:long(e[1])}),el("td",{text:S.edge==="influence"?pct(e[2]):e[2]})))))),
+    el("div",{style:"display:grid;gap:14px"},el("section",{class:"card"},el("h3",{text:`Messages on turn ${c.d.turn_index}`}),el("p",{text:"All written before anyone reads them, then delivered to every living piece."}),
+      c.d.messages.length?SLOTS.filter(s=>s in text).map(s=>el("div",{class:"msg"+(S.sel===s?" sel":""),tabindex:0,role:"button",onclick:()=>{S.sel=S.sel===s?null:s;tick(true)},onkeydown:e=>{if(e.key==="Enter"){S.sel=S.sel===s?null:s;tick(true)}}},el("b",{text:s}),el("span",{text:text[s].trim()||"(empty)"}))):el("div",{class:"empty",text:"This run has messages turned off"})),histBox)))};
+
+/* ---------- consensus ---------- */
+const STEPS=["What each piece sees","Messages","Proposals","Votes","Count","Move played"];
+function options(s,limit=30){const o=s.options.map((t,i)=>[t,Math.exp(s.option_logps[i]),i===s.index]);return el("div",{},o.slice(0,limit).map(([t,p,on])=>el("div",{class:"opt"+(on?" pick":""),onpointermove:e=>showTip(e,t,`${(100*p).toFixed(1)}% likely${on?", chosen":""}`),onpointerleave:hideTip},el("span",{text:t}),el("span",{},el("i",{style:`width:${100*p}%`})),el("span",{text:pct(p)}))))}
+pages.consensus.controls=()=>[];
+pages.consensus.draw=async(force)=>{const c=await current();if(!c)return blank();if(!force&&$("#main").matches(":hover")&&$("#main").dataset.i===`${S.run}/${S.pick}/${S.step}/${!!c.d.analysis}`)return;
+  const d=c.d,ch=d.chosen,by=Object.fromEntries(d.agents.map(a=>[a.agent_id,a])),an=d.analysis,seg=u=>[u.slice(0,2),u.slice(2,4)];let left,right,note;
+  const all=d.candidates.map(([,u],k)=>[...seg(u),2+2*d.vote_counts[k],"var(--s1)"]);
+  const voters=k=>Object.entries(d.votes).filter(([,v])=>v===k).map(([v])=>v);
+  if(S.step===0){note="Every piece looks at the same position at the same moment, through its own eyes. A question mark is a square it cannot see.";left=board(d);right=el("div",{class:"cards"},d.agents.map(a=>el("div",{class:"piece"},el("b",{text:`${long(a.agent_id)} on ${a.square}`}),el("div",{class:"mono",style:"overflow:auto;margin-top:6px",text:a.board_seen.split("\n").map(r=>r.split(" ").map(x=>x.padEnd(3)).join(" ")).join("\n")}))))}
+  if(S.step===1){note="Each living piece writes one short message without seeing the others. All are then delivered together.";left=board(d);right=el("div",{},d.messages.length?d.messages.map(([s,t])=>el("div",{class:"msg",style:"cursor:default"},el("b",{text:s}),el("span",{text:t.trim()||"(empty)"}))):el("div",{class:"empty",text:"Messages are off in this run"}))}
+  if(S.step===2){note="After reading the messages, each piece that can move picks one of its own legal moves. Bars show the odds it gave each option, in the order it saw them. Orange is the pick, drawn at random from those odds.";left=board(d,d.candidates.map(([,u])=>[...seg(u),4,"var(--s1)"]));
+    right=el("div",{class:"cards"},d.agents.map(a=>el("div",{class:"piece"},el("b",{text:`${long(a.agent_id)} on ${a.square}`}),!a.proposal?el("p",{text:"No legal move, so no proposal"}):a.proposal.forced?el("p",{text:`Only one legal move: ${a.proposal.text}`}):options(a.proposal))))}
+  if(S.step===3){note="Every living piece, including those that cannot move, casts one equal vote. Each cell is the odds that voter gave that move; an outlined cell with a dot is the vote it cast.";left=board(d,all);
+    right=el("div",{class:"scroll",style:"max-height:none"},el("table",{class:"votes"},el("tr",{},el("th",{text:"Voter"}),d.candidates.map(([p,u])=>el("th",{},p,el("br"),u))),d.agents.map(a=>el("tr",{},el("td",{text:a.agent_id}),d.candidates.map(([p,u],k)=>{const t=`${p} ${u}`,i=a.vote.options.indexOf(t),f=Math.exp(a.vote.option_logps[i]),on=d.votes[a.agent_id]===k;return el("td",{style:`background:color-mix(in oklab,var(--seq1) ${Math.round(f*100)}%,var(--seq0));color:${f>.5?"var(--card)":"var(--ink)"};${on?"box-shadow:inset 0 0 0 2.5px var(--s2)":""}`,text:(on?"●":"")+`${Math.round(100*f)}%`,onpointermove:e=>showTip(e,`${long(a.agent_id)} on ${t}`,`${(100*f).toFixed(1)}% likely${on?", voted for this":""}`),onpointerleave:hideTip})})))))}
+  if(S.step>=4){const top=Math.max(...d.vote_counts),tied=d.vote_counts.filter(x=>x===top).length;
+    const bars=el("div",{},d.candidates.map(([p,u],k)=>{const n=d.vote_counts[k],won=p===ch.proposer&&u===ch.canonical;return el("div",{class:"opt"+(won?" pick":""),style:"grid-template-columns:90px 1fr;padding:4px 0"},el("span",{text:`${p} ${u}`}),el("span",{class:"row",style:"flex-wrap:nowrap"},el("i",{style:`width:${n/top*45}%;height:14px;flex:none`}),el("span",{style:"font-weight:400",text:`${n}${n?": "+voters(k).join(" "):""}`})))}));
+    if(S.step===4){note=tied>1?`${tied} moves tied with ${top} vote${top>1?"s":""} each. A seeded random draw picks among them; no piece and no engine decides.`:`One move leads with ${top} of ${d.agents.length} votes, so it wins. It does not need a majority.`;left=board(d,all);right=bars}
+    else{note=`${long(ch.proposer)} plays ${ch.canonical}${ch.tie_broken?" after a random tie-break":""}.`;left=board(d,[[...seg(ch.canonical),9,"var(--s2)"]],seg(ch.canonical));const t=d.trainer_only,sg=v=>v==null?"–":(v>0?"+":"")+v.toFixed(2);
+      const facts=[["Move on the real board",ch.uci],["Opponent replied",d.opponent_move??(d.light.ended?"game over":"not recorded")],["Stockfish: position before",sg(t.value_before)],["Position after the reply",sg(t.value_next)]];
+      if(an)facts.push(["Strongest legal move",`${an.best_move} (${sg(an.best)})`],["Move played",sg(an.chosen)],["Strongest proposal",sg(an.team_best)],["Average legal move",sg(an.legal_mean)]);
+      right=el("div",{},el("p",{text:"Stockfish scores run from −1 (losing) to +1 (winning). The pieces never see them. During training they form one shared score for the whole team."}),el("table",{},facts.map(([k,v])=>el("tr",{},el("td",{text:k}),el("td",{},el("b",{text:v}))))),el("h3",{style:"margin:16px 0 6px",text:"Every proposal, by engine score"}),
+        an?el("table",{},el("tr",{},["Proposal","Votes","Score"].map(t=>el("th",{text:t}))),d.candidates.map(([p,u],k)=>[p,u,d.vote_counts[k],an.team[k]]).sort((a,b)=>b[3]-a[3]).map(([p,u,n,v])=>el("tr",{},el("td",{},el(p===ch.proposer&&u===ch.canonical?"b":"span",{text:`${p} ${u}${p===ch.proposer&&u===ch.canonical?" (played)":""}`})),el("td",{text:n}),el("td",{text:sg(v)})))):el("p",{text:"Still being scored."}))}}
+  const go=k=>{S.step=k;S.follow=false;tick(true)};
+  $("#main").dataset.i=`${S.run}/${S.pick}/${S.step}/${!!an}`;
+  $("#main").replaceChildren(turnBar(c.all),el("div",{class:"steps"},STEPS.map((t,k)=>el("button",{class:S.step===k?"on":"","aria-pressed":S.step===k,text:`${k+1}. ${t}`,onclick:()=>go(k)})),el("button",{text:S.play?"Pause":"Play the steps",onclick:()=>{if(S.play){clearInterval(S.play);S.play=null}else{S.follow=false;S.play=setInterval(()=>{if(S.page!=="consensus"){clearInterval(S.play);S.play=null;return}S.step=(S.step+1)%6;if(S.step===0){const m=S.index[S.run].rows,n=m.find(r=>r.i>S.pick&&r.game===m[S.pick].game);if(n)S.pick=n.i;else{clearInterval(S.play);S.play=null;S.step=5}}tick(true)},3500)}tick(true)}})),
+    el("div",{class:"two",style:"grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)"},el("section",{class:"card"},left),el("section",{class:"card"},el("h2",{style:"margin:0",text:`${S.step+1}. ${STEPS[S.step]}`}),el("p",{text:note}),right)))};
+
+/* ---------- videos ---------- */
+pages.videos.controls=()=>[];
+pages.videos.draw=async()=>{const{games,jobs}=await api("games",{run:S.run});let box=$("#vid");
+  if(!box){box=el("div",{id:"vid"},el("section",{class:"card",id:"player"}),el("h2",{text:"Games"}),el("p",{text:"Finished games become videos automatically. For a game still being played, make one of the turns so far."}),el("div",{class:"card scroll",id:"glist",style:"max-height:none"}));$("#main").replaceChildren(box)}
+  const src=g=>`/video/${encodeURIComponent(S.run)}/${g.game}.mp4`,play=g=>{S.video=S.run+"/"+g.game;$("#player").replaceChildren(el("div",{class:"head"},el("h3",{text:`Game ${g.game}, turns 1 to ${g.video_turns}`}),el("a",{href:src(g)+"?download",text:"Download MP4",style:"color:inherit"})),el("video",{src:src(g)+"?v="+g.video,controls:true,playsinline:true,style:"margin-top:10px"}))};
+  const ready=games.filter(g=>g.video);if(!S.video?.startsWith(S.run+"/")){if(ready.length)play(ready[0]);else $("#player").replaceChildren(el("div",{class:"empty",text:games.length?"No video yet. Choose “Make video” below.":"No games recorded yet"}))}
+  $("#glist").replaceChildren(el("table",{},el("tr",{},["Game","Team plays","Turns","Result","Video"].map(t=>el("th",{text:t}))),games.map(g=>{const j=jobs[g.game],res=g.termination?`${{1:"Won",0:"Drew","-1":"Lost"}[g.result]??"Stopped"} (${g.termination.replaceAll("_"," ")})`:g.ended?"Ended":"In progress";
+    return el("tr",{},el("td",{text:g.game}),el("td",{text:g.side}),el("td",{text:g.turns}),el("td",{text:res}),el("td",{class:"row"},j?el("span",{text:j.state==="failed"?`Failed: ${j.error}`:j.state==="rendering"?`Rendering turn ${j.done} of ${j.of}`:"Queued"}):null,
+      g.video?el("button",{text:"Watch",onclick:()=>{play(g);$("video").play();scrollTo({top:0,behavior:"smooth"})}}):null,g.video&&g.video_turns<g.turns?el("span",{style:"color:var(--dim)",text:`covers ${g.video_turns} turns`}):null,(!j||j.state==="failed")&&g.video_turns!==g.turns?el("button",{text:g.video?"Update video":"Make video",onclick:async()=>{await fetch("/api/render?"+new URLSearchParams({run:S.run,game:g.game}),{method:"POST"});tick(true)}}):null))})))};
+
+/* ---------- shell ---------- */
+
+/* ---------- experiments ---------- */
+const X={plan:null,set:"E1",rule:"plurality",t:4,metric:"p_near",cond:null,id:null};
+const XSET={E1:"E1: a strong move was proposed","E1/dev":"E1, development half","E1/test":"E1, confirmation half",E2:"E2: only one strong proposal",E3:"E3: the team failed here before",E4:"E4: unseen positions","E4/opening":"E4, openings","E4/tactical":"E4, tactical","E4/defensive":"E4, defensive","E4/endgame":"E4, endgames","E4/checkmate":"E4, checkmate available"};
+const XRULE={plurality:"Plurality",borda:"Ranked (Borda, top 3)",pairwise:"Pairwise tournament",logit_sum:"Summed preferences (diagnostic)"};
+const XMET={p_near:["Picks a near-best proposal",pct,"higher"],p_best:["Picks the best proposal",pct,"higher"],regret:["Consensus regret",fmt,"lower"],proposal_regret:["Proposal regret",fmt,"lower"],self_vote:["Self-votes",pct,""],outside_support:["Outside votes for near-best moves",fmt,"higher"],tie:["Ties",pct,"lower"],voter_near:["One voter picks near-best",pct,"higher"],mate_taken:["Plays a proposed checkmate",pct,"higher"],vote_entropy:["Vote spread (entropy)",fmt,""]};
+const sel=(label,opts,cur,fn)=>el("select",{"aria-label":label,onchange:e=>{fn(e.target.value);e.target.blur();show("experiments")}},Object.entries(opts).map(([v,t])=>el("option",{value:v,text:t,selected:String(v)===String(cur)})));
+pages.experiments={controls:()=>[sel("Positions",XSET,X.set,v=>X.set=v),sel("Voting rule",XRULE,X.rule,v=>X.rule=v),sel("Voting temperature",{4:"Vote temperature 4",2:"Vote temperature 2",1:"Vote temperature 1"},X.t,v=>X.t=+v),sel("Metric",Object.fromEntries(Object.entries(XMET).map(([k,v])=>[k,v[0]])),X.metric,v=>X.metric=v)],
+async draw(){const o=await api("experiments");const M=$("#main");if(!o.plans.length){M.replaceChildren(el("div",{class:"empty",text:"No experiment has finished yet."}));return}
+  if(!o.plans.some(p=>p.name===X.plan))X.plan=o.plans.at(-1).name;const p=o.plans.find(p=>p.name===X.plan),sum=await api("experiment",{plan:X.plan});
+  const score=c=>c.scores.find(s=>s.rule===X.rule&&s.temperature===X.t)?.sets[X.set];
+  const list=Object.entries(sum.conditions).map(([n,c])=>({n,c,s:score(c)})).filter(r=>r.s&&r.s[X.metric]!=null);const [title,f,dir]=XMET[X.metric];
+  list.sort((a,b)=>(dir==="lower"?1:-1)*(a.s[X.metric]-b.s[X.metric]));
+  const run=p.status.filter(s=>s?.condition).map(s=>`GPU ${s.gpu}: ${s.condition} (${s.position} of ${s.of}), last finished step: ${s.phase}`);
+  const key=JSON.stringify([X,sum.updated,run,p.done]);if(M.dataset.x===key&&M.firstChild)return;M.dataset.x=key;
+  const plans=el("section",{class:"card"},el("div",{class:"head"},el("h3",{text:"Experiment"}),sel("Experiment",Object.fromEntries(o.plans.map(q=>[q.name,`${q.name}, ${q.done} finished`])),X.plan,v=>{X.plan=v;X.cond=X.id=null})),el("p",{text:run.length?run.join(". "):"Nothing is running in this experiment."}));
+  const ci=list.map(r=>r.s[X.metric+"_ci"]).filter(Boolean),vals=list.flatMap(r=>[r.s[X.metric],...(r.s[X.metric+"_ci"]??[])]);
+  const chance={p_near:"chance_near",regret:"chance_regret"}[X.metric];if(chance&&list[0])vals.push(list[0].s[chance]);
+  const lo=Math.min(...vals),hi=Math.max(...vals),pad=(hi-lo)*.06||.05,W=760,L=190,R=70,row=26,H=list.length*row+34,PX=v=>L+(v-lo+pad)/(hi-lo+2*pad)*(W-L-R);
+  const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":title});
+  for(const v of ticks(lo-pad,hi+pad,5))if(PX(v)>=L)svg.append(el("line",{x1:PX(v),x2:PX(v),y1:4,y2:H-26,stroke:"var(--grid)"}),el("text",{x:PX(v),y:H-8,"text-anchor":"middle",text:f(v)}));
+  if(chance&&list[0]){const v=list[0].s[chance];svg.append(el("line",{x1:PX(v),x2:PX(v),y1:4,y2:H-26,stroke:"var(--dim)","stroke-dasharray":"6 4","stroke-width":1.5}))}
+  list.forEach((r,i)=>{const y=18+i*row,s=r.s,c=s[X.metric+"_ci"],base=r.n===(sum.baseline??"").split("/").at(-1).replace(".jsonl",""),col=base?"var(--dim)":"var(--s1)",ch=s[X.metric+"_change"],cc=s[X.metric+"_change_ci"];
+    const g=el("g",{onpointermove:e=>showTip(e,r.n,tipRow(col,f(s[X.metric]),title),...(c?[`95% interval ${f(c[0])} to ${f(c[1])}`]:[]),...(ch!=null?[`Change from original at temperature 4: ${ch>=0?"+":""}${f(ch)} (${f(cc[0])} to ${f(cc[1])})`]:[]),`${s.n} positions, ${fmt(s.tokens)} extra tokens per decision`),onpointerleave:hideTip},el("rect",{x:0,y:y-row/2,width:W,height:row,fill:"transparent"}),el("text",{x:L-10,y:y+4,"text-anchor":"end",text:r.n}));
+    if(c)g.append(el("line",{x1:PX(c[0]),x2:PX(c[1]),y1:y,y2:y,stroke:col,"stroke-width":2,"stroke-linecap":"round"}));g.append(el("circle",{cx:PX(s[X.metric]),cy:y,r:5,fill:col,stroke:"var(--card)","stroke-width":2}),el("text",{x:W-R+12,y:y+4,text:f(s[X.metric])}));svg.append(g)});
+  const cols=["p_near","p_best","regret","outside_support","self_vote","tie","mate_taken"];
+  const chart=el("section",{class:"card"},el("div",{class:"head"},el("h3",{text:title+(dir?` (${dir} is better)`:"")})),el("p",{text:`${XSET[X.set]}. Bars are 95% intervals over games; grey is the original setup${chance?"; the dashed line is picking a proposal at random":""}.`}),list.length?el("div",{class:"scroll"},svg):el("div",{class:"empty",text:"No finished result for these settings yet."}));
+  const table=el("section",{class:"card"},el("h3",{text:"All measures"}),el("div",{class:"scroll"},el("table",{},el("tr",{},el("th",{text:"Setup"}),cols.map(k=>el("th",{text:XMET[k][0]})),el("th",{text:"Extra tokens"}),el("th",{text:"GPU time per decision"})),list.map(r=>el("tr",{},el("td",{text:r.n}),cols.map(k=>el("td",{text:XMET[k][1](r.s[k])})),el("td",{text:fmt(r.s.tokens)}),el("td",{text:`${fmt(r.c.meta.total_seconds/r.c.meta.cases)} s`}))))));
+  M.replaceChildren(el("div",{style:"display:grid;gap:16px;grid-template-columns:minmax(0,1fr)"},plans,chart,table,await exampleCard(p,Object.keys(sum.conditions))))}};
+async function exampleCard(p,conds){const talk=conds.filter(c=>/B_|C_|D_|private|public/.test(c));if(!conds.length||!p.examples.length)return "";
+  X.cond=conds.includes(X.cond)?X.cond:(talk[0]??conds[0]);X.id=X.id??p.examples[0];let d;try{d=await api("example",{plan:X.plan,condition:X.cond,id:X.id})}catch(e){return el("section",{class:"card"},el("div",{class:"empty",text:"This setup did not run on that position."}))}
+  const k=p.examples.indexOf(X.id),go=j=>{X.id=p.examples[(j+p.examples.length)%p.examples.length];show("experiments")};
+  const soft=l=>{const m=Math.max(...l),e=l.map(v=>Math.exp((v-m)/X.t)),t=e.reduce((a,b)=>a+b);return e.map(v=>v/t)};
+  const tot=d.candidates.map(()=>0);for(const l of Object.values(d.voters))soft(l).forEach((v,i)=>tot[i]+=v);
+  return el("section",{class:"card"},el("div",{class:"head"},el("h3",{text:"What the pieces wrote"}),el("span",{class:"row"},sel("Setup",Object.fromEntries(conds.map(c=>[c,c])),X.cond,v=>X.cond=v),el("button",{class:"mini",text:"Previous",onclick:()=>go(k-1)}),el("button",{class:"mini",text:"Next",onclick:()=>go(k+1)}))),
+    el("p",{text:`Position ${X.id} (${d.white?"White":"Black"} to move; coordinates are from the team's side). FEN: ${d.fen}`}),
+    el("div",{class:"scroll"},el("table",{},el("tr",{},["Proposal","Stockfish value","Expected votes"].map(t=>el("th",{text:t}))),d.candidates.map(([s,u],i)=>el("tr",{},el("td",{text:`${long(s)} ${u}`}),el("td",{text:fmt(d.values[u])}),el("td",{text:fmt(tot[i])}))))),
+    el("div",{class:"scroll"},el("table",{},el("tr",{},["Piece","First message",...(d.discussion?["Public assessment"]:[]),...(d.notes?["Private note"]:[]),"Most likely vote"].map(t=>el("th",{text:t}))),Object.entries(d.voters).map(([s,l])=>{const pr=soft(l),i=pr.indexOf(Math.max(...pr));return el("tr",{},[long(s),d.messages[s]??"",...(d.discussion?[d.discussion[s]??""]:[]),...(d.notes?[d.notes[s]??""]:[]),`${long(d.candidates[i][0])} ${d.candidates[i][1]} (${pct(pr[i])})`].map(t=>el("td",{text:t,style:"white-space:normal;text-align:left;vertical-align:top;min-width:90px"})))}))))}
+
+function blank(){$("#main").replaceChildren(el("div",{class:"empty",text:"This run has not played a move yet."}))}
+let busy=false,again=false;
+async function tick(force=false){if(busy){again=again||force;return}busy=true;
+  try{if(S.page==="experiments"){$("#run").hidden=true;await pages.experiments.draw();$("#link").textContent=`Live, updated ${new Date().toLocaleTimeString()}`;return}$("#run").hidden=false;const d=await api("runs");S.runs=d.runs;S.now=d.now;if(!S.runs.length){$("#main").replaceChildren(el("div",{class:"empty",text:"No runs yet. They appear here as soon as training starts."}));return}
+    if(!S.runs.some(r=>r.name===S.run))S.run=(S.runs.find(active)??S.runs[0]).name;
+    const pick=$("#run");if(document.activeElement!==pick)pick.replaceChildren(...S.runs.map(r=>el("option",{value:r.name,text:r.name,selected:r.name===S.run})));
+    await pages[S.page].draw(force);$("#link").textContent=`Live, updated ${new Date().toLocaleTimeString()}`}
+  catch(e){$("#link").textContent=e instanceof TypeError?"⚠ Connection lost. Is the SSH tunnel open?":`⚠ ${e.message}`;console.error(e)}
+  finally{busy=false;if(again){again=false;tick(true)}}}
+function show(page){S.page=pages[page]?page:"overview";$("#page").value=S.page;hideTip();$("#main").replaceChildren();delete $("#main").dataset.i;delete $("#main").dataset.x;$("#ctl").replaceChildren(...pages[S.page].controls());tick(true)}
+$("#page").addEventListener("change",e=>location.hash=e.target.value);
+$("#run").addEventListener("change",e=>{S.run=e.target.value;S.pick=null;S.follow=true;S.video=null;e.target.blur();tick(true)});
+addEventListener("hashchange",()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));setInterval(tick,3000);
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# Pilot 2: voting rules, on Pilot 1's discussion setup. One pass records the runoff, the
+# elicited rankings and the confidence reports; each builds on the same sampled first ballots.
+name: pilot2
+checkpoint: runs/pilot_lr2e5_s0
+defaults: {prompt: grounded, runoff: true, elicit_ranking: true, confidence: true}
+conditions:
+  talk_t2: {public: 48, first_vote_temperature: 2.0}
+  quiet_t2: {first_vote_temperature: 2.0}
+  talk_t1: {public: 48, first_vote_temperature: 1.0}
+  talk_anonymous_t2: {public: 48, anonymous: true, first_vote_temperature: 2.0}

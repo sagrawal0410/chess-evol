@@ -1,0 +1,5 @@
+base: v4.yaml
+name: v4_smoke
+num_iterations: 1
+rollout:
+  learner_decisions_per_update: 8
